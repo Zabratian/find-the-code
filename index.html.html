@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find The Code</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --card: #171a2b;
+      --text: #e7e9f3;
+      --muted: #a8acc6;
+      --green: #25d366;
+      --yellow: #ffd166;
+      --gray: #3a3f5c;
+      --accent: #6c8cff;
+      --danger: #ff5d5d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 10% -10%, #1a1f3b 0%, #0f1220 40%), var(--bg);
+      color: var(--text);
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+      overflow: clip;
+    }
+    header {
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin: 0;
+    }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    .title-wrap { display: grid; gap: 6px; }
+    .title-line { display: flex; align-items: center; gap: 8px; }
+    .emoji-inline { font-size: 22px; line-height: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4)); }
+    @keyframes chuckle { 0%,100%{ transform: rotate(0deg);} 25%{ transform: rotate(8deg);} 75%{ transform: rotate(-8deg);} }
+    .emoji-inline.laugh { animation: chuckle 0.4s ease-in-out 2; }
+
+    .board { padding: 18px 18px 10px; display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: repeat(4, 1fr) 64px; gap: 10px; align-items: center; }
+    .cell {
+      height: 56px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+      background: var(--card); display: grid; place-items: center; font-size: 22px; font-weight: 700; letter-spacing: 1px; color: var(--text);
+      box-shadow: inset 0 -4px 12px rgba(0,0,0,0.25);
+    }
+    .badge { height: 32px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: var(--muted); display: grid; place-items: center; padding: 0 6px; }
+    .cell.green { background: linear-gradient(#0f3, #0c3); color: #031; border-color: #0a3; }
+    .cell.yellow { background: linear-gradient(#ffda6b, #eab54f); color: #432; border-color: #e0a43a; }
+    .cell.gray { background: #2c314d; color: #9aa0c3; border-color: #414669; }
+
+    .panel { padding: 10px 18px 18px; display: grid; gap: 12px; }
+    .controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    .input { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; justify-content: start; }
+    .digit-box {
+      height: 48px; width: 42px; border-radius: 8px; text-align: center; font-size: 20px; font-weight: 700; letter-spacing: 1px; color: var(--text);
+      background: var(--card); border: 1px solid rgba(255,255,255,0.12); outline: none; caret-color: transparent; justify-self: start;
+    }
+    .digit-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,140,255,0.2); }
+
+    button { cursor: pointer; border: none; border-radius: 10px; height: 42px; padding: 0 14px; font-weight: 700; letter-spacing: 0.4px; color: #0d1020; background: linear-gradient(180deg, #7da0ff, #6c8cff); box-shadow: 0 6px 16px rgba(108,140,255,0.35); }
+    button.secondary { background: linear-gradient(180deg, #3b3f63, #2f3454); color: #d8dbef; box-shadow: none; border: 1px solid rgba(255,255,255,0.08); }
+    button.danger { background: linear-gradient(180deg, #ff7a7a, #ff5d5d); color: #2b0d0f; }
+
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .key { height: 40px; border-radius: 8px; background: #242842; border: 1px solid rgba(255,255,255,0.08); color: #e3e5f4; font-weight: 700; font-size: 16px; display: grid; place-items: center; cursor: pointer; user-select: none; }
+    .key.green { background: #25d366; color: white; border-color: #25d366; }
+    .key.yellow { background: #ffd166; color: #432; border-color: #ffd166; }
+    .key.gray { background: #3a3f5c; color: #9aa0c3; border-color: #3a3f5c; }
+    .key.wide { grid-column: span 2; }
+
+    .status { min-height: 22px; font-size: 14px; color: var(--muted); }
+
+    .options { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 13px; }
+    .toggle { position: relative; width: 38px; height: 22px; background: #2b3050; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; cursor: pointer; }
+    .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #9aa0c3; transition: transform .2s ease; }
+    .toggle.active { background: #4b9bff; border-color: #4b9bff; }
+    .toggle.active::after { transform: translateX(16px); background: white; }
+
+    .footer { padding: 14px 18px 18px; display: flex; justify-content: space-between; gap: 10px; }
+
+    .help { font-size: 12px; color: var(--muted); padding: 0 18px 18px; line-height: 1.5; }
+    .legend { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .dot { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+    .dot.green { background: #25d366; }
+    .dot.yellow { background: #ffd166; }
+    .dot.gray { background: #3a3f5c; }
+  </style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="Find The Code game">
+    <header>
+      <div class="title-wrap">
+        <div class="title-line">
+          <h1>Find The Code</h1>
+          <span id="emojiMan" class="emoji-inline" aria-hidden="true">🙂</span>
+        </div>
+        <div class="meta">Guess the 4-digit code in 5 attempts</div>
+        <span id="attemptCounter" class="meta" style="font-weight: 600;">Attempt 1 / 5</span>
+      </div>
+      <button id="resetBtn" class="secondary" aria-label="Reset game">New Game</button>
+    </header>
+
+    <div class="board" id="board" aria-live="polite"></div>
+
+    <div class="panel">
+      <div class="controls">
+        <div class="input" aria-label="Enter 4 digits">
+          <input class="digit-box" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Digit 1" />
+          <input class="digit-box" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Digit 2" />
+          <input class="digit-box" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Digit 3" />
+          <input class="digit-box" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Digit 4" />
+        </div>
+        <button id="submitBtn" aria-label="Submit guess">Enter</button>
+      </div>
+
+      <div class="keypad" aria-label="On-screen keypad">
+        <div class="key">1</div>
+        <div class="key">2</div>
+        <div class="key">3</div>
+        <div class="key">4</div>
+        <div class="key">5</div>
+        <div class="key">6</div>
+        <div class="key">7</div>
+        <div class="key">8</div>
+        <div class="key">9</div>
+        <div class="key wide" data-action="back">⌫</div>
+        <div class="key">0</div>
+        <div class="key wide" data-action="enter">Enter</div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="help">
+      Hints after each guess:
+      <div class="legend">
+        <span class="dot green"></span> Green: correct digit in the right place
+      </div>
+      <div class="legend">
+        <span class="dot yellow"></span> Yellow: correct digit, wrong place
+      </div>
+      <div class="legend">
+        <span class="dot gray"></span> Gray: digit not in the code
+      </div>
+    </div>
+
+    <div class="footer">
+      <button id="giveUpBtn" class="danger">Give Up</button>
+      <button id="shareBtn" class="secondary">Share Result</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const boardEl = document.getElementById('board');
+      const statusEl = document.getElementById('status');
+      const submitBtn = document.getElementById('submitBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const giveUpBtn = document.getElementById('giveUpBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const emojiEl = document.getElementById('emojiMan');
+      const inputs = Array.from(document.querySelectorAll('.digit-box'));
+
+      const ATTEMPTS = 5;
+      const CODE_LENGTH = 4;
+
+      let allowRepeats = true;
+      let secret = '';
+      let currentRow = 0;
+      let ended = false;
+
+      function randDigit() { return Math.floor(Math.random() * 10); }
+
+      function generateSecret() {
+        if (allowRepeats) {
+          let s = '';
+          for (let i = 0; i < CODE_LENGTH; i++) s += randDigit();
+          return s;
+        } else {
+          const digits = [...Array(10)].map((_, i) => i);
+          for (let i = digits.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [digits[i], digits[j]] = [digits[j], digits[i]];
+          }
+          return digits.slice(0, CODE_LENGTH).join('');
+        }
+      }
+
+      function makeRow() {
+        const row = document.createElement('div');
+        row.className = 'row';
+        for (let i = 0; i < CODE_LENGTH; i++) {
+          const c = document.createElement('div');
+          c.className = 'cell';
+          c.textContent = '';
+          row.appendChild(c);
+        }
+        const b = document.createElement('div');
+        b.className = 'badge';
+        b.textContent = `Try ${currentRow + 1} / ${ATTEMPTS}`;
+        row.appendChild(b);
+        boardEl.appendChild(row);
+        return row;
+      }
+
+      function resetBoard() {
+        boardEl.innerHTML = '';
+        for (let i = 0; i < ATTEMPTS; i++) {
+          currentRow = i; // makeRow reads currentRow for badge text
+          makeRow();
+        }
+        currentRow = 0;
+      }
+
+      function setStatus(msg, tone = 'info') {
+        statusEl.textContent = msg;
+        statusEl.style.color = tone === 'error' ? '#ffb4b4' : tone === 'win' ? '#7dffa1' : '#a8acc6';
+      }
+
+      function readGuess() {
+        return inputs.map(i => (i.value || '').replace(/\D/g, '').slice(0,1) || '').join('');
+      }
+
+      function clearInputs(focusFirst = true) {
+        inputs.forEach(i => i.value = '');
+        if (focusFirst) inputs[0].focus();
+      }
+
+      function validateGuess(g) {
+        if (g.length !== CODE_LENGTH) return 'Enter 4 digits';
+        if (!/^\d{4}$/.test(g)) return 'Digits only';
+        return '';
+      }
+
+      function scoreGuess(guess, answer) {
+        const result = Array(CODE_LENGTH).fill('gray');
+        const answerFreq = Array(10).fill(0);
+
+        for (let i = 0; i < CODE_LENGTH; i++) {
+          if (guess[i] === answer[i]) {
+            result[i] = 'green';
+          } else {
+            answerFreq[answer[i]]++;
+          }
+        }
+        for (let i = 0; i < CODE_LENGTH; i++) {
+          if (result[i] === 'green') continue;
+          const d = +guess[i];
+          if (answerFreq[d] > 0) {
+            result[i] = 'yellow';
+            answerFreq[d]--;
+          }
+        }
+        return result;
+      }
+
+      function renderGuess(guess, colors) {
+        const row = boardEl.children[currentRow];
+        const cells = Array.from(row.querySelectorAll('.cell'));
+        for (let i = 0; i < CODE_LENGTH; i++) {
+          cells[i].textContent = guess[i] || '';
+          cells[i].classList.remove('green','yellow','gray');
+          cells[i].classList.add(colors[i]);
+        }
+        updateKeypadColors(guess, colors);
+      }
+
+      function updateKeypadColors(guess, colors) {
+        const keys = document.querySelectorAll('.key');
+        for (let i = 0; i < guess.length; i++) {
+          const digit = guess[i];
+          const color = colors[i];
+          keys.forEach(key => {
+            if (key.textContent.trim() === digit) {
+              if (!key.classList.contains('green')) {
+                if (color === 'green' || (color === 'yellow' && !key.classList.contains('yellow'))) {
+                  key.classList.remove('green', 'yellow', 'gray');
+                  key.classList.add(color);
+                }
+              }
+            }
+          });
+        }
+      }
+
+      function revealSecret() {
+        const row = boardEl.children[currentRow];
+        if (!row) return;
+        const badge = row.querySelector('.badge');
+        if (badge) badge.textContent = `Code: ${secret}`;
+      }
+
+      function submitGuess() {
+        if (ended) return;
+        const g = readGuess();
+        const err = validateGuess(g);
+        if (err) { setStatus(err, 'error'); return; }
+
+        const colors = scoreGuess(g, secret);
+        renderGuess(g, colors);
+
+        if (g === secret) {
+          setStatus(`You win in ${currentRow + 1} ${currentRow === 0 ? 'try' : 'tries'}!`, 'win');
+          emojiReact('win');
+          ended = true;
+          return;
+        }
+        currentRow++;
+        if (currentRow >= ATTEMPTS) {
+          setStatus(`Game over. Code was ${secret}.`, 'error');
+          emojiReact('lose');
+          ended = true;
+          return;
+        }
+        setStatus(`${ATTEMPTS - currentRow} attempts left`);
+        emojiReact('miss');
+        updateAttemptCounter();
+        clearInputs();
+      }
+
+      function emojiReact(type) {
+        if (!emojiEl) return;
+        emojiEl.classList.remove('laugh');
+        if (type === 'win') {
+          emojiEl.textContent = '🎉';
+        } else if (type === 'lose') {
+          emojiEl.textContent = '🤦';
+        } else if (type === 'miss') {
+          emojiEl.textContent = '🤣';
+          void emojiEl.offsetWidth; // restart animation
+          emojiEl.classList.add('laugh');
+        } else {
+          emojiEl.textContent = '🙂';
+        }
+      }
+
+      function updateAttemptCounter() {
+        const counter = document.getElementById('attemptCounter');
+        if (counter) counter.textContent = `Attempt ${currentRow + 1} / ${ATTEMPTS}`;
+      }
+
+      function newGame(keepRepeatSetting = true) {
+        ended = false;
+        secret = generateSecret();
+        currentRow = 0;
+        resetBoard();
+        clearInputs();
+        setStatus('Good luck!');
+        emojiReact('reset');
+        updateAttemptCounter();
+      }
+
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener('beforeinput', (e) => { if (e.data && !/^[0-9]$/.test(e.data)) e.preventDefault(); });
+        inp.addEventListener('input', () => { inp.value = (inp.value.match(/\d/) || [''])[0]; if (inp.value && idx < CODE_LENGTH - 1) inputs[idx + 1].focus(); });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !inp.value && idx > 0) { inputs[idx - 1].focus(); }
+          if (e.key === 'Enter') submitGuess();
+          if (/^[0-9]$/.test(e.key)) { inp.value = e.key; if (idx < CODE_LENGTH - 1) inputs[idx + 1].focus(); e.preventDefault(); }
+        });
+      });
+
+      document.querySelector('.keypad').addEventListener('click', (e) => {
+        const key = e.target.closest('.key');
+        if (!key) return;
+        const action = key.getAttribute('data-action');
+        if (action === 'back') {
+          const idx = inputs.findIndex(i => i === document.activeElement);
+          const at = idx === -1 ? CODE_LENGTH - 1 : idx;
+          if (inputs[at].value) inputs[at].value = '';
+          else if (at > 0) inputs[at - 1].focus();
+          return;
+        }
+        if (action === 'enter') { submitGuess(); return; }
+        const d = key.textContent.trim();
+        const focusIdx = inputs.findIndex(i => i === document.activeElement);
+        const idx = focusIdx === -1 ? inputs.findIndex(i => !i.value) : focusIdx;
+        const target = idx === -1 ? inputs[CODE_LENGTH - 1] : inputs[idx];
+        target.focus();
+        target.value = d;
+        const next = inputs.indexOf(target) + 1;
+        if (next < CODE_LENGTH) inputs[next].focus();
+      });
+
+      submitBtn.addEventListener('click', submitGuess);
+      resetBtn.addEventListener('click', () => newGame(true));
+      giveUpBtn.addEventListener('click', () => {
+        if (ended) return;
+        setStatus(`You gave up. Code was ${secret}.`, 'error');
+        emojiReact('lose');
+        ended = true;
+        revealSecret();
+      });
+
+      function updateKeypadColorsOnReset() {
+        document.querySelectorAll('.key').forEach(k => k.classList.remove('green','yellow','gray'));
+      }
+
+      function openFirstInput() { inputs[0].focus(); }
+
+      // Init
+      newGame();
+      updateKeypadColorsOnReset();
+      openFirstInput();
+    })();
+  </script>
+</body>
+</html>
